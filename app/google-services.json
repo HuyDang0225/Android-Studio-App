@@ -1,0 +1,84 @@
+{
+  "project_info": {
+    "project_number": "100748797642",
+    "project_id": "sportsconnect-d8b4b",
+    "storage_bucket": "sportsconnect-d8b4b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:100748797642:android:a1966b0a367406d3a2b633",
+        "android_client_info": {
+          "package_name": "com.example.savedatatest"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "100748797642-7eeh50e32aac9eoel7ickcrapvgsh2c4.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDEmZMY2JqgRy51bi-nMdy1W1iHi4wzP6M"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "100748797642-7eeh50e32aac9eoel7ickcrapvgsh2c4.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:100748797642:android:452f5360d688843ca2b633",
+        "android_client_info": {
+          "package_name": "com.example.sportsconnect"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "100748797642-jqg629q0ce2bjbe2nkt3t79j76vfnjam.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.sportsconnect",
+            "certificate_hash": "985f2869afacbf180fd57447b0821c42d13026c4"
+          }
+        },
+        {
+          "client_id": "100748797642-meolmmslglii91hvfvhn54vu2c8l2viv.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.sportsconnect",
+            "certificate_hash": "cdae43b8c6e2d4f92b9dfcc83dfd22c643b55efe"
+          }
+        },
+        {
+          "client_id": "100748797642-7eeh50e32aac9eoel7ickcrapvgsh2c4.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDEmZMY2JqgRy51bi-nMdy1W1iHi4wzP6M"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "100748797642-7eeh50e32aac9eoel7ickcrapvgsh2c4.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
