@@ -4,12 +4,15 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Toast;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -21,7 +24,8 @@ public class DiscoverFragment extends Fragment {
 
     @Nullable
     @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
         return inflater.inflate(R.layout.fragment_discover, container, false);
     }
 
@@ -29,19 +33,34 @@ public class DiscoverFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        RecyclerView recyclerView = view.findViewById(R.id.recyclerGameFeed); // Ensure this matches your RecyclerView ID in fragment_discover.xml
+        RecyclerView recyclerView = view.findViewById(R.id.recyclerGameFeed);
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
 
         gameList = new ArrayList<>();
-        gameAdapter = new GameAdapter(gameList, game->{
-            // handle join game click action here later
-        });
+        gameAdapter = new GameAdapter(gameList, clickedGame ->
+                JoinedGamesStore.joinGame(requireContext(), clickedGame,
+                        new JoinedGamesStore.OperationCallback() {
+                            @Override
+                            public void onSuccess() {
+                                if (!isAdded()) return;
+                                Toast.makeText(getContext(),
+                                        "Joined! A group chat is now available in Messages.",
+                                        Toast.LENGTH_SHORT).show();
+                                gameAdapter.notifyDataSetChanged();
+                            }
+
+                            @Override
+                            public void onError(Exception exception) {
+                                if (!isAdded()) return;
+                                Toast.makeText(getContext(),
+                                        "Could not save your joined game.",
+                                        Toast.LENGTH_LONG).show();
+                            }
+                        }));
         recyclerView.setAdapter(gameAdapter);
 
-        // Initialize SharedViewModel
         sharedViewModel = new ViewModelProvider(requireActivity()).get(SharedViewModel.class);
 
-        // Seed initial sample games if list is empty
         List<Game> sampleGames = new ArrayList<>();
         sampleGames.add(new Game("1", "Basketball", "3v3 Full Court Run", "📍 Lake Eola Park • 🕒 Today, 6:00 PM", 4, 6));
         sampleGames.add(new Game("2", "Soccer", "Casual Grass Pickup", "📍 UCF Memory Mall • 🕒 Tomorrow, 5:30 PM", 8, 10));
@@ -49,11 +68,25 @@ public class DiscoverFragment extends Fragment {
         sampleGames.add(new Game("4", "Badminton", "Badminton Pickup ", "📍 UCF Memory Mall • 🕒 Today, 5:30 PM", 2, 4));
         sharedViewModel.initDefaultGames(sampleGames);
 
-        // Observe changes to the game list
         sharedViewModel.getGameList().observe(getViewLifecycleOwner(), updatedGames -> {
             gameList.clear();
-            gameList.addAll(updatedGames);
+            if (updatedGames != null) {
+                gameList.addAll(updatedGames);
+            }
             gameAdapter.notifyDataSetChanged();
+        });
+
+        JoinedGamesStore.loadJoinedGames(requireContext(), new JoinedGamesStore.GamesCallback() {
+            @Override
+            public void onLoaded(List<Game> games) {
+                if (!isAdded()) return;
+                gameAdapter.notifyDataSetChanged();
+            }
+
+            @Override
+            public void onError(Exception exception) {
+                // The feed remains usable even if joined-game data cannot be loaded.
+            }
         });
     }
 }
