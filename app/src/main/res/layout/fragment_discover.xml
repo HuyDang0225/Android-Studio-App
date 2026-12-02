@@ -1,68 +1,70 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="#121826"
+    android:padding="16dp">
 
-    <TextView
-        android:id="@+id/tvHeaderTitle"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginTop="48dp"
-        android:text="Discover Pickups"
-        android:textColor= "#FFFFFF"
-        android:textStyle="bold"
-        android:textSize="24sp"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <HorizontalScrollView
-        android:id="@+id/horizontalScrollFilters"
+    <!-- Top User Greeting & Location Header -->
+    <LinearLayout
+        android:id="@+id/layoutHeader"
         android:layout_width="0dp"
-        android:layout_height="60dp"
-        android:layout_marginTop="8dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:orientation="vertical"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/tvHeaderTitle">
+        app:layout_constraintTop_toTopOf="parent">
 
+        <!-- User Full Name -->
+        <TextView
+            android:id="@+id/tvUserFullName"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Welcome"
+            android:textColor="#F9FAFB"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <!-- Address Line with Location Pin -->
         <LinearLayout
             android:layout_width="wrap_content"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <Button
-                android:id="@+id/buttonSoccer"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:backgroundTint="#10B981"
-                android:text="Soccer" />
+            <ImageView
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_marginEnd="6dp"
+                android:contentDescription="Location Pin"
+                android:src="@android:drawable/ic_menu_mylocation"
+                app:tint="#10B981" />
 
-            <Button
-                android:id="@+id/buttonBasketball"
+            <TextView
+                android:id="@+id/tvUserAddress"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:backgroundTint="#10B981"
-                android:text="Basketball" />
-
-            <Button
-                android:id="@+id/BadmintonButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:backgroundTint="#10B981"
-                android:text="Badminton" />
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="4000 Central Florida Blvd, Orlando, FL"
+                android:textColor="#9CA3AF"
+                android:textSize="14sp" />
         </LinearLayout>
-    </HorizontalScrollView>
 
+    </LinearLayout>
+
+    <!-- Pickup Games Feed -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recyclerGameFeed"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="16dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/horizontalScrollFilters" />
+        app:layout_constraintTop_toBottomOf="@id/layoutHeader" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

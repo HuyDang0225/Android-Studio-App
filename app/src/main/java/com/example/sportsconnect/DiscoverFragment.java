@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -12,6 +13,9 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -33,6 +37,26 @@ public class DiscoverFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
+        // Bind and populate top user greeting and location header
+        TextView tvUserFullName = view.findViewById(R.id.tvUserFullName);
+        TextView tvUserAddress = view.findViewById(R.id.tvUserAddress);
+
+        FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
+        String displayName = "Player";
+
+        if (currentUser != null) {
+            String name = currentUser.getDisplayName();
+            if (name != null && !name.trim().isEmpty()) {
+                displayName = name.trim();
+            } else if (currentUser.getEmail() != null && !currentUser.getEmail().trim().isEmpty()) {
+                displayName = currentUser.getEmail().split("@")[0];
+            }
+        }
+
+        tvUserFullName.setText("Welcome, " + displayName);
+        tvUserAddress.setText("4000 Central Florida Blvd, Orlando, FL");
+
+        // Set up RecyclerView and GameAdapter
         RecyclerView recyclerView = view.findViewById(R.id.recyclerGameFeed);
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
 
@@ -47,7 +71,7 @@ public class DiscoverFragment extends Fragment {
                 return;
             }
 
-            // Increment currentPlayers and persist to Room via SharedViewModel
+            // Increment spots filled and persist to Room via SharedViewModel
             sharedViewModel.joinGame(clickedGame);
 
             JoinedGamesStore.joinGame(requireContext(), clickedGame,
@@ -72,6 +96,7 @@ public class DiscoverFragment extends Fragment {
         });
         recyclerView.setAdapter(gameAdapter);
 
+        // Seed initial sample games in Room only when the games table is empty
         List<Game> sampleGames = new ArrayList<>();
         sampleGames.add(new Game("1", "Basketball", "3v3 Full Court Run", "📍 Lake Eola Park • 🕒 Today, 6:00 PM", 4, 6));
         sampleGames.add(new Game("2", "Soccer", "Casual Grass Pickup", "📍 UCF Memory Mall • 🕒 Tomorrow, 5:30 PM", 8, 10));
@@ -79,6 +104,7 @@ public class DiscoverFragment extends Fragment {
         sampleGames.add(new Game("4", "Badminton", "Badminton Pickup ", "📍 UCF Memory Mall • 🕒 Today, 5:30 PM", 2, 4));
         sharedViewModel.initDefaultGames(sampleGames);
 
+        // Observe Room LiveData through SharedViewModel
         sharedViewModel.getGameList().observe(getViewLifecycleOwner(), updatedGames -> {
             int previousSize = gameList.size();
             gameList.clear();
