@@ -36,7 +36,7 @@ public class GameAdapter extends RecyclerView.Adapter<GameAdapter.GameViewHolder
         holder.tvSportCategory.setText(game.getSport().toUpperCase());
         holder.tvPlayerCount.setText(game.getCurrentPlayers() + "/" + game.getMaxPlayers() + " Spots Filled");
         holder.tvGameTitle.setText(game.getTitle());
-        holder.tvLocationTime.setText(game.getLocationTime());
+        holder.tvLocationTime.setText(game.getLocationAndTime());
         boolean alreadyJoined = JoinedGamesStore.isJoined(game);
         holder.btnJoinGame.setText(alreadyJoined ? "Joined" : "Join Game");
         holder.btnJoinGame.setEnabled(!alreadyJoined);

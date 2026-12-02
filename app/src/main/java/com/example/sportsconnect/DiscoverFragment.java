@@ -36,30 +36,41 @@ public class DiscoverFragment extends Fragment {
         RecyclerView recyclerView = view.findViewById(R.id.recyclerGameFeed);
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
 
-        gameList = new ArrayList<>();
-        gameAdapter = new GameAdapter(gameList, clickedGame ->
-                JoinedGamesStore.joinGame(requireContext(), clickedGame,
-                        new JoinedGamesStore.OperationCallback() {
-                            @Override
-                            public void onSuccess() {
-                                if (!isAdded()) return;
-                                Toast.makeText(getContext(),
-                                        "Joined! A group chat is now available in Messages.",
-                                        Toast.LENGTH_SHORT).show();
-                                gameAdapter.notifyDataSetChanged();
-                            }
-
-                            @Override
-                            public void onError(Exception exception) {
-                                if (!isAdded()) return;
-                                Toast.makeText(getContext(),
-                                        "Could not save your joined game.",
-                                        Toast.LENGTH_LONG).show();
-                            }
-                        }));
-        recyclerView.setAdapter(gameAdapter);
-
         sharedViewModel = new ViewModelProvider(requireActivity()).get(SharedViewModel.class);
+
+        gameList = new ArrayList<>();
+        gameAdapter = new GameAdapter(gameList, clickedGame -> {
+            int current = clickedGame.getCurrentPlayers();
+            int max = clickedGame.getMaxPlayers();
+            if (max > 0 && current >= max) {
+                Toast.makeText(getContext(), "This game is already full.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            // Increment currentPlayers and persist to Room via SharedViewModel
+            sharedViewModel.joinGame(clickedGame);
+
+            JoinedGamesStore.joinGame(requireContext(), clickedGame,
+                    new JoinedGamesStore.OperationCallback() {
+                        @Override
+                        public void onSuccess() {
+                            if (!isAdded()) return;
+                            Toast.makeText(getContext(),
+                                    "Joined! A group chat is now available in Messages.",
+                                    Toast.LENGTH_SHORT).show();
+                            gameAdapter.notifyDataSetChanged();
+                        }
+
+                        @Override
+                        public void onError(Exception exception) {
+                            if (!isAdded()) return;
+                            Toast.makeText(getContext(),
+                                    "Could not save your joined game.",
+                                    Toast.LENGTH_LONG).show();
+                        }
+                    });
+        });
+        recyclerView.setAdapter(gameAdapter);
 
         List<Game> sampleGames = new ArrayList<>();
         sampleGames.add(new Game("1", "Basketball", "3v3 Full Court Run", "📍 Lake Eola Park • 🕒 Today, 6:00 PM", 4, 6));
@@ -69,11 +80,16 @@ public class DiscoverFragment extends Fragment {
         sharedViewModel.initDefaultGames(sampleGames);
 
         sharedViewModel.getGameList().observe(getViewLifecycleOwner(), updatedGames -> {
+            int previousSize = gameList.size();
             gameList.clear();
             if (updatedGames != null) {
                 gameList.addAll(updatedGames);
             }
             gameAdapter.notifyDataSetChanged();
+
+            if (updatedGames != null && updatedGames.size() > previousSize) {
+                recyclerView.scrollToPosition(0);
+            }
         });
 
         JoinedGamesStore.loadJoinedGames(requireContext(), new JoinedGamesStore.GamesCallback() {

@@ -25,7 +25,7 @@ public class ChatRoomEntity {
         room.gameId = game.getId();
         room.sport = game.getSport();
         room.title = game.getTitle();
-        room.locationTime = game.getLocationTime();
+        room.locationTime = game.getLocationAndTime();
         room.currentPlayers = game.getCurrentPlayers();
         room.maxPlayers = game.getMaxPlayers();
         room.joinedAt = System.currentTimeMillis();

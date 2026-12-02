@@ -35,7 +35,7 @@ public class ChatGroupAdapter extends RecyclerView.Adapter<ChatGroupAdapter.Chat
     public void onBindViewHolder(@NonNull ChatGroupViewHolder holder, int position) {
         Game game = games.get(position);
         holder.title.setText(game.getTitle());
-        holder.details.setText(game.getSport() + " • " + game.getLocationTime());
+        holder.details.setText(game.getSport() + " • " + game.getLocationAndTime());
         holder.openButton.setOnClickListener(v -> listener.onChatClick(game));
     }
 

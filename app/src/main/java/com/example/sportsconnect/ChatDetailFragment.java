@@ -52,7 +52,7 @@ public class ChatDetailFragment extends Fragment {
         Button sendButton = view.findViewById(R.id.btnSendMessage);
 
         title.setText(game.getTitle());
-        details.setText(game.getSport() + " • " + game.getLocationTime());
+        details.setText(game.getSport() + " • " + game.getLocationAndTime());
         refreshMessages();
 
         sendButton.setOnClickListener(v -> {
