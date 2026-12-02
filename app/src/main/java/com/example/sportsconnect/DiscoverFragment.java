@@ -16,15 +16,23 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.SetOptions;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class DiscoverFragment extends Fragment {
+
+    private static final String DEFAULT_ADDRESS = "4000 Central Florida Blvd, Orlando, FL";
 
     private SharedViewModel sharedViewModel;
     private GameAdapter gameAdapter;
     private List<Game> gameList;
+    private TextView tvUserFullName;
+    private TextView tvUserAddress;
 
     @Nullable
     @Override
@@ -38,23 +46,11 @@ public class DiscoverFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         // Bind and populate top user greeting and location header
-        TextView tvUserFullName = view.findViewById(R.id.tvUserFullName);
-        TextView tvUserAddress = view.findViewById(R.id.tvUserAddress);
+        tvUserFullName = view.findViewById(R.id.tvUserFullName);
+        tvUserAddress = view.findViewById(R.id.tvUserAddress);
 
-        FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
-        String displayName = "Player";
-
-        if (currentUser != null) {
-            String name = currentUser.getDisplayName();
-            if (name != null && !name.trim().isEmpty()) {
-                displayName = name.trim();
-            } else if (currentUser.getEmail() != null && !currentUser.getEmail().trim().isEmpty()) {
-                displayName = currentUser.getEmail().split("@")[0];
-            }
-        }
-
-        tvUserFullName.setText("Welcome, " + displayName);
-        tvUserAddress.setText("4000 Central Florida Blvd, Orlando, FL");
+        refreshUserHeader();
+        syncHeaderFromFirestore();
 
         // Set up RecyclerView and GameAdapter
         RecyclerView recyclerView = view.findViewById(R.id.recyclerGameFeed);
@@ -79,6 +75,18 @@ public class DiscoverFragment extends Fragment {
                         @Override
                         public void onSuccess() {
                             if (!isAdded()) return;
+
+                            int newJoinedCount = UserPrefs.incrementGamesJoined(requireContext());
+                            FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+                            if (user != null) {
+                                Map<String, Object> stats = new HashMap<>();
+                                stats.put("gamesJoined", newJoinedCount);
+                                FirebaseFirestore.getInstance()
+                                        .collection("users")
+                                        .document(user.getUid())
+                                        .set(stats, SetOptions.merge());
+                            }
+
                             Toast.makeText(getContext(),
                                     "Joined! A group chat is now available in Messages.",
                                     Toast.LENGTH_SHORT).show();
@@ -130,5 +138,64 @@ public class DiscoverFragment extends Fragment {
                 // The feed remains usable even if joined-game data cannot be loaded.
             }
         });
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        refreshUserHeader();
+    }
+
+    private void refreshUserHeader() {
+        if (tvUserFullName == null || tvUserAddress == null) return;
+
+        String fallbackName = getFallbackDisplayName();
+        String savedName = UserPrefs.getName(getContext(), fallbackName);
+        String savedAddress = UserPrefs.getAddress(getContext(), DEFAULT_ADDRESS);
+
+        tvUserFullName.setText("Welcome, " + savedName);
+        tvUserAddress.setText(savedAddress);
+    }
+
+    private void syncHeaderFromFirestore() {
+        FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
+        if (currentUser == null) return;
+
+        FirebaseFirestore.getInstance()
+                .collection("users")
+                .document(currentUser.getUid())
+                .get()
+                .addOnSuccessListener(doc -> {
+                    if (!isAdded()) return;
+                    User user = doc.toObject(User.class);
+                    if (user == null) return;
+
+                    String fallbackName = getFallbackDisplayName();
+                    String resolvedName = (user.getName() != null && !user.getName().trim().isEmpty())
+                            ? user.getName().trim()
+                            : UserPrefs.getName(getContext(), fallbackName);
+                    String resolvedAddress = (user.getAddress() != null && !user.getAddress().trim().isEmpty())
+                            ? user.getAddress().trim()
+                            : UserPrefs.getAddress(getContext(), DEFAULT_ADDRESS);
+                    String resolvedSport = (user.getFavoriteSport() != null && !user.getFavoriteSport().trim().isEmpty())
+                            ? user.getFavoriteSport().trim()
+                            : UserPrefs.getFavoriteSport(getContext(), "Not set");
+
+                    UserPrefs.saveUserProfile(getContext(), resolvedName, resolvedAddress, resolvedSport);
+                    refreshUserHeader();
+                });
+    }
+
+    private String getFallbackDisplayName() {
+        FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
+        if (currentUser != null) {
+            String name = currentUser.getDisplayName();
+            if (name != null && !name.trim().isEmpty()) {
+                return name.trim();
+            } else if (currentUser.getEmail() != null && !currentUser.getEmail().trim().isEmpty()) {
+                return currentUser.getEmail().split("@")[0];
+            }
+        }
+        return "Player";
     }
 }

@@ -74,5 +74,8 @@ dependencies {
 
     implementation("com.github.bumptech.glide:glide:4.16.0")
 
+    // Kotlin DSL (app/build.gradle.kts)
+    implementation("com.google.android.gms:play-services-maps:19.0.0")
+
 
 }
